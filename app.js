@@ -902,7 +902,7 @@
     var t=$('#acctText'), b=$('#acctBtn');
     b.hidden=false;
     if(!TB.configured()){ t.textContent='Din plan sparas på den här enheten.'; b.hidden=true; return; }
-    if(TB.signedIn()){ t.textContent='Inloggad som '+(TB.email()||'Google-konto')+'. Din plan sparas i din Google Drive.'; b.textContent='Logga ut'; return; }
+    if(TB.signedIn()){ t.textContent='Inloggad som '+(TB.email()||'Google-konto')+'. Dina data sparas i din Google Drive.'; b.textContent='Logga ut'; return; }
     if(TB.wantsGoogle()){ t.textContent=(TB.email()?TB.email()+'. ':'')+'Inloggningen har gått ut. Ändringar sparas på enheten tills du loggar in igen.'; b.textContent='Logga in igen'; return; }
     t.textContent='Din plan sparas bara på den här enheten.'; b.textContent='Logga in med Google';
   }
