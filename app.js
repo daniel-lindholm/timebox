@@ -842,7 +842,10 @@
     list.forEach(function(c){
       var lab=document.createElement('label'); lab.className='chk';
       var cb=document.createElement('input'); cb.type='checkbox'; cb.value=c.id; cb.checked=cal.settings.read.indexOf(c.id)!==-1;
-      var sp=document.createElement('span'); sp.textContent=(c.summaryOverride||c.summary||c.id)+(c.accessRole==='freeBusyReader'?' (visar bara upptagen tid)':'');
+      // Delade kalendrar får ägarens adress efter namnet, så att man ser vems de är
+      var nm=c.summaryOverride||c.summary||c.id;
+      var owner=(!c.primary&&nm!==c.id&&/@/.test(c.id)&&!/calendar\.google\.com$/.test(c.id))?' ('+c.id+')':'';
+      var sp=document.createElement('span'); sp.textContent=nm+owner+(c.accessRole==='freeBusyReader'?' (visar bara upptagen tid)':'');
       lab.appendChild(cb); lab.appendChild(sp); box.appendChild(lab);
       if(c.accessRole==='owner'||c.accessRole==='writer'){
         var o=document.createElement('option'); o.value=c.id; o.textContent=c.summaryOverride||c.summary||c.id; sel.appendChild(o);
