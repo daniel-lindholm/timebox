@@ -8,7 +8,7 @@
 
   /* ---------- 1. Inställningar ---------- */
   // OAuth-klient-ID från Google Cloud Console (se README). Tomt betyder att appen bara sparar på enheten.
-  var CLIENT_ID = '';
+  var CLIENT_ID = '822640477349-2s16t7qqh93ulsfd87n1alqf3fs4bmk9.apps.googleusercontent.com';
   var SCOPES = [
     'openid', 'email',
     'https://www.googleapis.com/auth/drive.appdata',
