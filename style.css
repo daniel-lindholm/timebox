@@ -1,0 +1,211 @@
+/* Timebox
+   Layout: ett ark med linjer som i en tryckt blankett. Vänster kolumn med prioriteringar och brain dump, höger kolumn med dagen i halvtimmar. Bara två färger: svart och vitt. */
+
+/* ---------- 1. Grund ---------- */
+:root{
+  --ink:#221100;
+  --paper:#ffffff;
+  --sans:"Inter","Helvetica Neue",Helvetica,Arial,sans-serif;
+  color-scheme:light;
+}
+
+*{box-sizing:border-box}
+html,body{margin:0;max-width:100%;overflow-x:hidden;overflow-x:clip}
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--sans);
+  font-size:15px;
+  line-height:1.45;
+  font-variant-numeric:tabular-nums;
+  -webkit-text-size-adjust:100%;
+}
+.sheet{max-width:1060px;margin:0 auto;padding:40px 24px 80px;min-width:0}
+
+/* ---------- 2. Topp ---------- */
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px}
+.word{margin:0;font-weight:600;font-size:22px;line-height:1.1}
+.nav{display:flex;flex-wrap:nowrap;align-items:center;gap:0}
+.ico{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border:0;border-radius:0;background:transparent;color:var(--ink);cursor:pointer}
+.ico svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:square;stroke-linejoin:miter}
+.ico:hover svg{stroke-width:2.5}
+.btn{font:inherit;font-size:15px;color:var(--ink);background:transparent;border:0;border-radius:0;padding:0 12px;height:40px;cursor:pointer;white-space:nowrap}
+.btn:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.btn:disabled{visibility:hidden}
+.btn:focus-visible,.ico:focus-visible{outline:2px solid var(--ink);outline-offset:-4px}
+input:focus-visible,textarea:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+input[type="date"]{font:inherit;font-size:15px;color:var(--ink);background:transparent;border:0;border-radius:0;padding:0 4px;height:40px;margin:0;min-width:0}
+
+.dayline{--numfs:96px;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;margin:72px 0 56px}
+.date{display:flex;align-items:flex-end;gap:20px}
+.num{font-size:var(--numfs);font-weight:300;line-height:.8}
+/* Textens baslinje ligger på samma linje som siffrans underkant (siffran 0.036em över sin ruta, Inter) */
+.dt{display:flex;flex-direction:column;gap:2px;font-size:20px;line-height:1.2;margin-bottom:calc(var(--numfs)*.036 - 4.72px)}
+.dt:has(#allday:not(:empty)){margin-bottom:calc(var(--numfs)*.036 - 3.32px)}
+.dt #weekday{font-weight:600}
+.dt #monthYear{font-weight:400}
+.dayline .meta{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:baseline;font-size:14px;line-height:1.2;margin-bottom:calc(var(--numfs)*.036 - 4.07px)}
+#status{text-align:right;min-width:0}
+#week{white-space:nowrap}
+.dt #weekDt{display:none}
+#status.warn{font-weight:600}
+
+/* ---------- 3. Rutnät ---------- */
+.grid{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);
+  grid-template-areas:"prio sched" "dump sched";
+  grid-template-rows:auto 1fr;
+  gap:52px 64px;
+  align-items:stretch;
+}
+.prio{grid-area:prio}
+.dump{grid-area:dump;display:flex;flex-direction:column;min-height:340px}
+.schedwrap{grid-area:sched}
+@media (max-width:780px){
+  .sheet{padding:28px 16px 64px}
+  .grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"prio" "sched" "dump";grid-template-rows:auto;gap:48px}
+  .nav{width:100%;justify-content:space-between}
+  /* Mobil: vecka sitter under månaden, status och kalendertext ligger vänsterställda under datumet */
+  .dayline{--numfs:84px;margin:48px 0 40px;gap:20px 0}
+  .dt{margin-bottom:calc(var(--numfs)*.036 - 3.32px)}
+  .dt:has(#allday:not(:empty)){margin-bottom:calc(var(--numfs)*.036 - 3.32px)}
+  .dt #weekDt{display:block;font-size:14px;margin-top:2px}
+  #week{display:none}
+  .dayline .meta{width:100%;flex-direction:column;flex-wrap:nowrap;align-items:flex-start;gap:6px;line-height:1.35;margin-bottom:0}
+  .dayline .meta:not(:has(:not([hidden]):not(:empty))){display:none}
+  #status{text-align:left}
+  .linkbtn{text-align:left}
+  .dump{min-height:300px}
+}
+.label{margin:0;font-size:17px;font-weight:600;line-height:1.2;min-height:36px;display:flex;align-items:center}
+.labelrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 16px;min-height:36px}
+
+/* ---------- 4. Topprioriteringar ---------- */
+.prio ol{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
+.prio li{display:flex;align-items:center;gap:14px;padding:0 4px;height:44px;border-bottom:1px solid var(--ink)}
+.prio .n{width:12px;font-size:15px}
+.prio input[type="checkbox"]{
+  -webkit-appearance:none;appearance:none;width:20px;height:20px;margin:0;flex:none;cursor:pointer;
+  border:1.5px solid var(--ink);border-radius:50%;background:transparent;
+}
+.prio input[type="checkbox"]:checked{background:var(--ink)}
+.prio input[type="text"]{
+  flex:1;min-width:0;height:100%;border:0;background:transparent;color:var(--ink);
+  font:inherit;font-size:16px;padding:0 2px;
+}
+.prio li.done input[type="text"]{text-decoration:line-through;text-decoration-thickness:1px}
+input[type="text"]:focus,textarea:focus{outline:none}
+.prio li:focus-within{box-shadow:inset 0 -2px 0 var(--ink)}
+
+/* ---------- 5. Brain dump: punktraster med samma radavstånd som texten ---------- */
+.dumpbox{
+  flex:1;display:flex;flex-direction:column;min-height:300px;
+  border-top:2px solid var(--ink);border-bottom:1px solid var(--ink);
+  background-color:var(--paper);
+  background-image:radial-gradient(circle,var(--ink) .8px,transparent 1.1px);
+  background-size:24px 24px;background-position:0 5px;
+}
+.dumpadd{position:relative}
+.dumpin{height:44px;width:100%;border:0;border-bottom:1px solid var(--ink);border-radius:0;background:var(--paper);color:var(--ink);font:inherit;font-size:16px;padding:0 44px 0 4px}
+.enterbtn{position:absolute;right:4px;top:6px;width:32px;height:32px;border:0;background:transparent;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.enterbtn svg{width:18px;height:18px;fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.enterbtn:hover{background:var(--ink)}
+.enterbtn:hover svg{stroke:var(--paper)}
+.enterbtn:focus-visible{outline:2px solid var(--ink)}
+.dumpin::placeholder{color:var(--ink);opacity:1}
+.dumpin:focus{box-shadow:inset 0 -2px 0 var(--ink);outline:0}
+.pills{list-style:none;margin:0;padding:14px 4px;display:flex;flex-wrap:wrap;gap:10px;align-content:flex-start}
+.pill{display:inline-flex;align-items:center;max-width:100%;height:34px;padding:0;background:var(--paper);border:1px solid var(--ink);border-radius:17px;font-size:15px;line-height:20px;-webkit-user-select:none;user-select:none}
+.pill .grip{flex:none;width:28px;height:32px;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab}
+.pill .grip svg{width:10px;height:16px;fill:var(--ink)}
+.pill .ptxt{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px 0 0;cursor:text}
+.pill .ptxt:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.pill .px,.cell .px{flex:none;width:28px;height:28px;border:0;background:transparent;color:var(--ink);font:inherit;font-size:18px;line-height:1;padding:0;cursor:pointer;border-radius:50%}
+.pill .px{margin-right:2px}
+.pill .px:hover,.cell .px:hover{background:var(--ink);color:var(--paper)}
+.pill .px:focus-visible,.cell .px:focus-visible{outline:2px solid var(--ink)}
+.pill input.pedit{font:inherit;font-size:15px;color:var(--ink);background:transparent;border:0;border-radius:0;padding:0;margin:0 4px 0 0;min-width:40px;outline:0;text-overflow:clip}
+#measure{position:absolute;left:-9999px;top:0;visibility:hidden;white-space:pre;font:inherit;font-size:15px}
+.pill.lifted{border-style:dashed}
+.pill.ghost{position:fixed;z-index:60;pointer-events:none;margin:0;box-shadow:none;cursor:grabbing}
+.cell.drop,.prio li.drop,.dumpbox.drop{box-shadow:inset 0 0 0 2px var(--ink)}
+.pill.pp{font-weight:600;box-shadow:0 0 0 1px var(--ink)}
+.cell .pill{flex:0 1 auto;min-width:0}
+.cell.cal .pill{display:none}
+.prio li.has > input[type="text"]{display:none}
+.prio li .pill{flex:0 1 auto;min-width:0}
+.prio li.done .ptxt{text-decoration:line-through;text-decoration-thickness:1px}
+.pill.done .ptxt{text-decoration:line-through;text-decoration-thickness:1px}
+.prio li.lifted .pill{border-style:dashed}
+body.dragging{cursor:grabbing}
+.hint{font-size:14px}
+
+/* ---------- 6. Schema ---------- */
+.row{display:grid;grid-template-columns:44px minmax(0,1fr) minmax(0,1fr)}
+.row.head > div{display:flex;align-items:center;height:36px;padding:0 12px;font-size:15px;border:0}
+.sched{border-top:2px solid var(--ink)}
+.row > div{border-bottom:1px solid var(--ink)}
+.row .cell + .cell{border-left:1px solid var(--ink)}
+.hr{display:flex;align-items:flex-start;padding:13px 0 0 6px;font-size:15px;background:transparent}
+.hr.nowh{background:var(--ink);color:var(--paper);font-weight:600}
+.cell{min-height:44px;position:relative;background:transparent;display:flex;flex-wrap:wrap;align-items:center;align-content:flex-start;gap:6px;padding:5px 6px;cursor:text}
+.cell input.add{flex:1 1 0;min-width:0;width:auto;height:34px;border:0;background:transparent;color:var(--ink);font:inherit;font-size:15px;margin-left:-6px;padding:0;text-indent:12px;text-overflow:ellipsis}
+.cell:focus-within{box-shadow:inset 0 0 0 2px var(--ink)}
+.cell.now::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--ink);pointer-events:none}
+
+.cell input.add:focus{min-width:90px}
+/* Passerad tid: rutan kryssas över med raka linjer, ovanpå innehållet, som dämpas (bara idag) */
+.cell.past:not(.cal)::before{content:"";position:absolute;inset:7px 12px;z-index:1;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 0 L100 100 M100 0 L0 100' fill='none' stroke='%23221100' stroke-opacity='.4' stroke-width='1' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") no-repeat;background-size:100% 100%}
+.cell.past input.add{opacity:.45}
+.cell.past .pill{background:var(--paper);border-color:rgba(34,17,0,.45);box-shadow:none}
+.cell.past .pill > *{opacity:.45}
+.hr.pasth{opacity:.45}
+.cell.cal{background:#efefef;display:block;padding:0;cursor:pointer}
+.cell.cal input.add{width:100%;height:44px;margin:0;padding:0 12px;text-indent:0;cursor:pointer}
+.schedwrap{position:relative}
+.pop{position:absolute;left:44px;right:0;z-index:5;background:var(--paper);border:2px solid var(--ink);padding:2px 16px}
+.pop[hidden]{display:none}
+.pop .it{padding:12px 0;border-bottom:1px solid var(--ink)}
+.pop .it:last-child{border-bottom:0}
+.pop .t{font-size:15px;font-weight:600;overflow-wrap:anywhere}
+.pop .w{font-size:14px;margin-top:2px}
+.pop .acts{display:flex;flex-wrap:wrap;gap:4px 24px;margin-top:8px}
+.hidlist .it{display:flex;justify-content:space-between;gap:16px;align-items:baseline;min-height:32px;padding:4px 0;border-bottom:1px solid var(--ink);font-size:15px}
+.hidlist .it span{overflow-wrap:anywhere}
+.hidlist .it button{flex:none}
+.dt #allday{font-size:14px;margin-top:6px}
+.dt #allday:empty{display:none}
+.linkbtn{font:inherit;font-size:14px;color:var(--ink);background:transparent;border:0;border-radius:0;padding:0;cursor:pointer}
+.linkbtn:hover{text-decoration:underline;text-underline-offset:3px}
+.linkbtn.warn{font-weight:600}
+.linkbtn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+/* ---------- 7. Inställningar ---------- */
+.settings{margin-top:56px}
+.settings summary{cursor:pointer;font-size:15px;display:inline-block;padding:6px 0;list-style:none}
+.settings summary::-webkit-details-marker{display:none}
+.settings summary:hover{text-decoration:underline;text-underline-offset:4px}
+.settings[open] summary{font-weight:600}
+.setbody{border-top:2px solid var(--ink);margin-top:10px;padding-top:20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 48px}
+@media (max-width:780px){.setbody{grid-template-columns:minmax(0,1fr)}}
+.setbody h4{margin:0 0 10px;font-size:17px;font-weight:600;line-height:1.2}
+.setbody > [hidden]{display:none}
+.chk{display:flex;align-items:center;gap:10px;min-height:32px;cursor:pointer}
+.settings input[type="checkbox"]{width:18px;height:18px;margin:0;accent-color:var(--ink);flex:none}
+.settings select{font:inherit;font-size:15px;color:var(--ink);background:var(--paper);border:1px solid var(--ink);border-radius:0;padding:8px;width:100%;margin-bottom:12px}
+.note{margin:8px 0 0;font-size:14px}
+.acct p{margin:0 0 10px;font-size:15px;overflow-wrap:anywhere}
+body.locked .sheet{opacity:.6;pointer-events:none}
+
+/* ---------- 8. Välkommen (första besöket) ---------- */
+.welcome{border-top:2px solid var(--ink);border-bottom:1px solid var(--ink);margin:56px 0 0;padding:24px 0}
+.welcome[hidden]{display:none}
+.welcome h2{margin:0 0 8px;font-size:20px;font-weight:600;line-height:1.2}
+.welcome p{margin:0 0 20px;max-width:560px}
+.welcome .acts{display:flex;flex-wrap:wrap;gap:12px}
+.solid{font:inherit;font-size:15px;height:44px;padding:0 18px;border:1.5px solid var(--ink);border-radius:0;background:var(--ink);color:var(--paper);cursor:pointer}
+.solid.light{background:transparent;color:var(--ink)}
+.solid:hover{text-decoration:underline;text-underline-offset:4px}
+.solid:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.solid[hidden]{display:none}
