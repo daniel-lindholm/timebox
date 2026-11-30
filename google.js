@@ -202,7 +202,16 @@
   function gcal(tool,i){
     i=i||{};
     if(tool==='list_calendars'){
-      return wrap(api(CAL+'/users/me/calendarList?minAccessRole=reader&maxResults=250').then(function(r){ return {calendars:(r&&r.items)||[]}; }));
+      return wrap(api(CAL+'/users/me/calendarList?minAccessRole=freeBusyReader&maxResults=250').then(function(r){ return {calendars:(r&&r.items)||[]}; }));
+    }
+    // Kalendrar som bara delar ledig/upptagen, t.ex. ett jobbkonto utanför organisationen
+    if(tool==='free_busy'){
+      return wrap(api(CAL+'/freeBusy',{method:'POST',json:{timeMin:rfc(i.startTime),timeMax:rfc(i.endTime),items:[{id:i.calendarId}]}})
+        .then(function(r){
+          var c=r&&r.calendars&&r.calendars[i.calendarId];
+          if(c&&c.errors&&c.errors.length) throw fail('forbidden');
+          return {busy:(c&&c.busy)||[]};
+        }));
     }
     if(tool==='list_events'){
       var q=new URLSearchParams({timeMin:rfc(i.startTime),timeMax:rfc(i.endTime),singleEvents:'true',maxResults:String(i.pageSize||50)});

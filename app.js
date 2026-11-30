@@ -563,7 +563,23 @@
       if(seen[k]) return false; seen[k]=1; return true;
     });
   }
+  function busyOnly(id){
+    var c=(cal.all||[]).filter(function(x){return x.id===id;})[0];
+    return !!c&&c.accessRole==='freeBusyReader';
+  }
+  function fetchBusy(id,key){
+    return gcal('free_busy',{calendarId:id,startTime:key+'T00:00:00',endTime:shift(key,1)+'T00:00:00'}).then(function(r){
+      var p=payloadOf(r), list=(p&&p.busy)||[];
+      return list.map(function(b){
+        var s0=zoned(b.start), e0=zoned(b.end);
+        var a=s0.date<key?0:s0.min, z=e0.date>key?1440:e0.min;
+        if(z<=a) return null;
+        return {id:'fb|'+id+'|'+b.start,rid:'',cal:id,title:'Upptagen',a:a,b:z};
+      }).filter(Boolean);
+    });
+  }
   function fetchOne(id,key){
+    if(busyOnly(id)) return fetchBusy(id,key);
     return gcal('list_events',{
       calendarId:id, startTime:key+'T00:00:00', endTime:shift(key,1)+'T00:00:00',
       eventType:['DEFAULT','OUT_OF_OFFICE','FROM_GMAIL'], orderBy:'startTime', pageSize:50
@@ -826,7 +842,7 @@
     list.forEach(function(c){
       var lab=document.createElement('label'); lab.className='chk';
       var cb=document.createElement('input'); cb.type='checkbox'; cb.value=c.id; cb.checked=cal.settings.read.indexOf(c.id)!==-1;
-      var sp=document.createElement('span'); sp.textContent=c.summaryOverride||c.summary||c.id;
+      var sp=document.createElement('span'); sp.textContent=(c.summaryOverride||c.summary||c.id)+(c.accessRole==='freeBusyReader'?' (visar bara upptagen tid)':'');
       lab.appendChild(cb); lab.appendChild(sp); box.appendChild(lab);
       if(c.accessRole==='owner'||c.accessRole==='writer'){
         var o=document.createElement('option'); o.value=c.id; o.textContent=c.summaryOverride||c.summary||c.id; sel.appendChild(o);
